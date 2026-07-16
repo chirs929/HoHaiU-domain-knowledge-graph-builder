@@ -1,0 +1,4 @@
+interface:
+  display_name: "Domain Knowledge Graph Builder"
+  short_description: "Build and inspect literature-derived knowledge graphs."
+  default_prompt: "Build a domain knowledge graph from PDFs or inspect an existing graph JSON for entity influence relationships and evidence."

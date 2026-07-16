@@ -1,0 +1,96 @@
+{
+  "domain_name": "cement-based material rheology",
+  "graph_goal": "Build a literature-derived knowledge graph about factors and mechanisms affecting rheological properties of cement-based materials.",
+  "model": {
+    "provider": "deepseek",
+    "model_name": "deepseek-chat",
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "temperature": 0.2,
+    "top_p": 0.95
+  },
+  "step1": {
+    "target_concepts": [
+      "yield stress",
+      "plastic viscosity",
+      "apparent viscosity",
+      "rheological parameters"
+    ],
+    "include_keywords": [
+      "yield stress",
+      "plastic viscosity",
+      "apparent viscosity",
+      "rheology",
+      "rheological",
+      "viscosity",
+      "Bingham",
+      "Herschel-Bulkley"
+    ],
+    "inclusion_criteria": [
+      "sentences discussing how specific factors affect target properties",
+      "sentences explaining mechanisms behind property changes",
+      "sentences containing quantitative findings, trends, or causal relationships"
+    ],
+    "exclusion_criteria": [
+      "generic definitions without useful graph knowledge",
+      "reference lists",
+      "figure or table captions without scientific findings",
+      "isolated formulas",
+      "raw table data"
+    ]
+  },
+  "step2": {
+    "kg_worthy_criteria": [
+      "clear source-target relationship",
+      "specific material, process, parameter, property, mechanism, or method",
+      "standalone scientific meaning",
+      "useful for entity-relationship graph construction"
+    ],
+    "refinement_rules": [
+      "improve clarity and academic tone",
+      "preserve scientific meaning",
+      "preserve values, units, symbols, and material names",
+      "do not introduce new facts"
+    ]
+  },
+  "step3": {
+    "entity_labels": {
+      "Material": "materials, mixtures, admixtures, binders, additives, specimens",
+      "Property": "measurable properties or performance indicators",
+      "Parameter": "dosage, ratio, temperature, time, pressure, particle size, model parameters",
+      "Process": "mixing, curing, pumping, printing, hydration, testing",
+      "Mechanism": "mechanisms such as flocculation, dispersion, steric hindrance, packing, hydration",
+      "Method": "models, test methods, measurement methods",
+      "Application": "application scenarios or engineering uses"
+    },
+    "relationship_types": [
+      "INCREASES",
+      "DECREASES",
+      "AFFECTS",
+      "IMPROVES",
+      "REDUCES",
+      "CAUSES",
+      "PROMOTES",
+      "INHIBITS",
+      "EXPLAINED_BY",
+      "USED_IN",
+      "HAS_PARAMETER",
+      "DEFINES",
+      "REQUIRES"
+    ]
+  },
+  "step4": {
+    "canonical_rules": [
+      "prefer standard terms used in current literature",
+      "prefer full names over acronyms unless the acronym is universally accepted",
+      "use singular form",
+      "use Title Case for entity names",
+      "merge synonyms, abbreviations, case variants, spelling variants, and minor wording variants"
+    ],
+    "synonym_examples": [
+      "SP or PCE = Polycarboxylate Superplasticizer",
+      "w/b = Water-to-Binder Ratio",
+      "yield value = Yield Stress when scientifically appropriate"
+    ]
+  }
+}
