@@ -4,6 +4,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from report_traceable_pdf import build_traceable_pdf_report
+
 
 NODE_RE = re.compile(
     r"MERGE\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)\s*\{\s*name\s*:\s*([\"'])(.*?)\3\s*\}\s*\)",
@@ -109,6 +111,8 @@ def main():
     parser.add_argument("--target", required=True, help="Target entity name, e.g. Yield Stress")
     parser.add_argument("--incoming-only", action="store_true", help="Only return entities affecting the target.")
     parser.add_argument("--output", help="Optional path to save JSON results.")
+    parser.add_argument("--report-pdf", help="Optional path to generate a traceable PDF report.")
+    parser.add_argument("--report-max-evidence", type=int, default=30, help="Maximum evidence items included in the PDF report.")
     parser.add_argument("--max-evidence", type=int, default=50, help="Maximum evidence items printed to stdout. Full results are saved when --output is used.")
     args = parser.parse_args()
 
@@ -119,6 +123,9 @@ def main():
     if args.output:
         Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    if args.report_pdf:
+        build_traceable_pdf_report(result, args.report_pdf, max_evidence=args.report_max_evidence)
+
     display_result = {
         "target": args.target,
         "summary": result["summary"],
@@ -127,6 +134,8 @@ def main():
     }
     if args.output and len(matches) > args.max_evidence:
         display_result["note"] = f"Printed first {args.max_evidence} evidence items. Full results saved to {args.output}."
+    if args.report_pdf:
+        display_result["report_pdf"] = args.report_pdf
 
     print(json.dumps(display_result, ensure_ascii=False, indent=2))
 

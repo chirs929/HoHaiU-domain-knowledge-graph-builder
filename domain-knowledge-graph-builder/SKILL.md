@@ -18,7 +18,7 @@ For graph construction, use either the bundled generic pipeline scripts or the u
 Bundled generic pipeline:
 
 ```powershell
-python scripts/pipeline/run_pipeline.py --pdf-dir "C:\path\papers" --config "C:\path\domain_config.json" --out-dir "C:\path\kg_output"
+python scripts/pipeline/run_pipeline.py --pdf-dir "local/pdfs" --config "local/domain_config.json" --out-dir "local/kg_output"
 ```
 
 Start from [assets/domain_config_template.json](assets/domain_config_template.json). Copy it to the user's project folder and edit domain-specific fields before running.
@@ -73,7 +73,7 @@ Use the config instead of editing script logic whenever possible.
 Use `scripts/query_entity_influences.py` to answer questions like:
 
 ```powershell
-python scripts/query_entity_influences.py --json "C:\path\step4_Final_Cypher_Entities.json" --target "Yield Stress"
+python scripts/query_entity_influences.py --json "local/step4_Final_Cypher_Entities.json" --target "Yield Stress"
 ```
 
 This script parses `cypher`, `entities`, and `sentence` fields and reports incoming and outgoing relationships involving the target. Incoming relationships answer "what affects this entity"; outgoing relationships answer "what this entity affects".
@@ -85,7 +85,7 @@ If the user asks for a detailed explanation, use the script output as evidence, 
 When the user wants to know which paper supports a relationship, prefer `scripts/query_entity_with_pdf_evidence.py` if original PDFs are available:
 
 ```powershell
-python scripts/query_entity_with_pdf_evidence.py --json "C:\path\step4_Final_Cypher_Entities.json" --target "Yield Stress" --pdf-dir "C:\path\papers" --incoming-only --output "C:\path\yield_stress_pdf_evidence.json"
+python scripts/query_entity_with_pdf_evidence.py --json "local/step4_Final_Cypher_Entities.json" --target "Yield Stress" --pdf-dir "local/pdfs" --incoming-only --output "local/yield_stress_pdf_evidence.json"
 ```
 
 This script:
@@ -98,7 +98,7 @@ This script:
 If the user explicitly wants large-model verification or detailed interpretation from PDF excerpts, add `--use-llm`. This requires `DEEPSEEK_API_KEY` or `OPENAI_API_KEY`:
 
 ```powershell
-python scripts/query_entity_with_pdf_evidence.py --json "C:\path\step4_Final_Cypher_Entities.json" --target "Yield Stress" --pdf-dir "C:\path\papers" --incoming-only --use-llm --max-llm-items 20 --output "C:\path\yield_stress_pdf_evidence.json"
+python scripts/query_entity_with_pdf_evidence.py --json "local/step4_Final_Cypher_Entities.json" --target "Yield Stress" --pdf-dir "local/pdfs" --incoming-only --use-llm --max-llm-items 20 --output "local/yield_stress_pdf_evidence.json"
 ```
 
 Use `--use-llm` selectively because it sends PDF excerpts and evidence sentences to the model and costs more time/tokens.
@@ -110,7 +110,7 @@ If final JSON already contains `source_pdf`, `source_file`, `paper_title`, `doi`
 If final JSON lacks provenance but the user supplies the original PDF folder, use `scripts/enrich_provenance_from_pdfs.py`:
 
 ```powershell
-python scripts/enrich_provenance_from_pdfs.py --json "C:\path\step4_Final_Cypher_Entities.json" --pdf-dir "C:\path\papers" --output "C:\path\step4_Final_Cypher_Entities_with_sources.json"
+python scripts/enrich_provenance_from_pdfs.py --json "local/step4_Final_Cypher_Entities.json" --pdf-dir "local/pdfs" --output "local/step4_Final_Cypher_Entities_with_sources.json"
 ```
 
 This attempts to match each evidence sentence back to PDF text. Treat fuzzy matches as provisional and say so.
@@ -134,8 +134,8 @@ Recommended procedure:
 Script workflow:
 
 ```powershell
-python scripts/sample_relations_for_evaluation.py --json "C:\path\step4_Final_Cypher_Entities.json" --output "C:\path\manual_eval_sample.csv" --sample-size 200 --seed 20260714
-python scripts/score_relation_evaluation_with_llm.py --input "C:\path\manual_eval_sample.csv" --output "C:\path\manual_eval_sample_llm_scored.csv"
+python scripts/sample_relations_for_evaluation.py --json "local/step4_Final_Cypher_Entities.json" --output "local/manual_eval_sample.csv" --sample-size 200 --seed 20260714
+python scripts/score_relation_evaluation_with_llm.py --input "local/manual_eval_sample.csv" --output "local/manual_eval_sample_llm_scored.csv"
 ```
 
 The sampling script outputs these columns only:

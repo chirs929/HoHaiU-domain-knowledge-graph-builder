@@ -5,9 +5,8 @@ import re
 from difflib import SequenceMatcher
 from pathlib import Path
 
-import openai
-
 from query_entity_influences import load_records, query, summarize
+from report_traceable_pdf import build_traceable_pdf_report
 
 
 def normalize(text):
@@ -99,6 +98,11 @@ def make_excerpt(page_text, sentence):
 
 
 def get_client():
+    try:
+        import openai
+    except ImportError as exc:
+        raise RuntimeError("Install openai to use --use-llm: python -m pip install openai") from exc
+
     api_key = os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("OPENAI_API_KEY")
     if not api_key:
         raise RuntimeError("Set DEEPSEEK_API_KEY or OPENAI_API_KEY to use --use-llm.")
@@ -204,6 +208,8 @@ def main():
     parser.add_argument("--pdf-dir", required=True, help="Directory containing original PDFs.")
     parser.add_argument("--incoming-only", action="store_true", help="Only return entities affecting the target.")
     parser.add_argument("--output", required=True, help="Output JSON path.")
+    parser.add_argument("--report-pdf", help="Optional path to generate a traceable PDF report.")
+    parser.add_argument("--report-max-evidence", type=int, default=30, help="Maximum evidence items included in the PDF report.")
     parser.add_argument("--use-llm", action="store_true", help="Use an LLM to verify source candidates and interpret relations.")
     parser.add_argument("--max-llm-items", type=int, default=20, help="Maximum evidence items sent to LLM.")
     args = parser.parse_args()
@@ -222,6 +228,9 @@ def main():
 
     Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved result to {args.output}")
+    if args.report_pdf:
+        build_traceable_pdf_report(result, args.report_pdf, max_evidence=args.report_max_evidence)
+        print(f"Saved traceable PDF report to {args.report_pdf}")
 
 
 if __name__ == "__main__":
